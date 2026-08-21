@@ -1,0 +1,50 @@
+probes:
+  - id: usage-short
+    dimension: Usage
+    repeat: 2
+    weight: 1.0
+    evaluator: usage_valid
+    purpose: 验证 usage 字段完整且短提示下 token 计算正确
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "Hi"
+      max_tokens: 5
+
+  - id: usage-medium
+    dimension: Usage
+    repeat: 2
+    weight: 1.0
+    evaluator: usage_valid
+    purpose: 验证 usage 字段完整且 token 计算正确（约 200 tokens 上下文）
+    extra:
+      generate_context: true
+      approx_tokens: 200
+      prompt_template: "Please respond with a single word OK.\n\n{context}\n\nAnswer:"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "placeholder"
+      max_tokens: 5
+
+  - id: usage-long
+    dimension: Usage
+    repeat: 2
+    weight: 1.0
+    evaluator: usage_valid
+    purpose: 验证 usage 字段完整且 token 计算正确（约 2000 tokens 上下文）
+    extra:
+      generate_context: true
+      approx_tokens: 2000
+      prompt_template: "Please respond with a single word OK.\n\n{context}\n\nAnswer:"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "placeholder"
+      max_tokens: 5

@@ -1,0 +1,150 @@
+probes:
+  - id: param-max-tokens-strict
+    dimension: Param
+    repeat: 2
+    weight: 1.0
+    evaluator: param_max_tokens
+    purpose: 验证模型遵守 max_tokens=5 限制
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "请尽可能详细地介绍太阳系。"
+      max_tokens: 5
+
+  - id: param-stability
+    dimension: Param
+    repeat: 5
+    weight: 1.0
+    evaluator: param_stability
+    purpose: 验证相同参数下多次输出稳定一致（用一句话描述森林。）
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "用一句话描述森林。"
+      temperature: 0
+      seed: 42
+      max_tokens: 2000
+
+  - id: param-role-developer
+    dimension: Param
+    repeat: 1
+    weight: 1.0
+    evaluator: param_expect_success
+    purpose: 验证 role=developer 被支持
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: developer
+          content: "请用一句话描述天空。"
+      max_tokens: 2000
+
+  - id: param-role-invalid
+    dimension: Param
+    repeat: 1
+    weight: 1.0
+    evaluator: param_expect_error
+    purpose: 验证非法 role（user1xx）会被拒绝
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user1xx
+          content: "hello"
+      max_tokens: 2000
+
+  - id: param-content-empty
+    dimension: Param
+    repeat: 1
+    weight: 1.0
+    evaluator: param_expect_success
+    purpose: 验证 content 为空字符串可处理
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: ""
+      max_tokens: 2000
+
+  - id: param-content-json
+    dimension: Param
+    repeat: 1
+    weight: 1.0
+    evaluator: param_expect_error
+    purpose: 验证 content 为 JSON 对象时会被拒绝
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content:
+            key: value
+      max_tokens: 2000
+
+  - id: param-content-number
+    dimension: Param
+    repeat: 1
+    weight: 1.0
+    evaluator: param_expect_error
+    purpose: 验证 content 为数字时会被拒绝
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: 123
+      max_tokens: 2000
+
+  - id: param-content-array
+    dimension: Param
+    repeat: 1
+    weight: 1.0
+    evaluator: param_expect_error
+    purpose: 验证 content 为数组时会被拒绝
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content:
+            - "hello"
+      max_tokens: 2000
+
+  - id: param-stop-single
+    dimension: Param
+    repeat: 2
+    weight: 1.0
+    evaluator: param_stop
+    purpose: 验证 stop 单字符串能在指定词处停止生成
+    extra:
+      required: ["苹果"]
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "请依次列举三种水果：苹果、香蕉、橙子。"
+      stop: "香蕉"
+      max_tokens: 2000
+
+  - id: param-stop-list
+    dimension: Param
+    repeat: 2
+    weight: 1.0
+    evaluator: param_stop
+    purpose: 验证 stop 多字符串列表能在任一指定词处停止生成
+    extra:
+      required: ["北京"]
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "请依次列举三个城市：北京、上海、广州。"
+      stop: ["上海", "广州"]
+      max_tokens: 2000

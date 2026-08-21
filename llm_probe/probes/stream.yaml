@@ -1,0 +1,86 @@
+probes:
+  - id: stream-basic
+    dimension: Stream
+    repeat: 2
+    weight: 1.0
+    evaluator: stream_basic
+    purpose: 验证流式响应能正常输出、结束且包含多个事件（What is the capital of Franc…）
+    request:
+      model: "{{model}}"
+      messages:
+        - role: user
+          content: "What is the capital of France?"
+      stream: true
+      max_tokens: 2000
+
+  - id: consistency-short-stream
+    dimension: Stream
+    repeat: 2
+    weight: 1.0
+    evaluator: exact_match
+    purpose: 验证模型输出与预期一致（What is the capital of Franc… / 预期：Paris）
+    expected: "Paris"
+    request:
+      model: "{{model}}"
+      messages:
+        - role: user
+          content: "What is the capital of France? Answer with one word."
+      stream: true
+      temperature: 1
+      max_tokens: 2000
+
+  - id: consistency-short-nonstream
+    dimension: Stream
+    repeat: 2
+    weight: 1.0
+    evaluator: exact_match
+    purpose: 验证模型输出与预期一致（What is the capital of Franc… / 预期：Paris）
+    expected: "Paris"
+    request:
+      model: "{{model}}"
+      messages:
+        - role: user
+          content: "What is the capital of France? Answer with one word."
+      stream: false
+      temperature: 1
+      max_tokens: 2000
+
+  - id: consistency-json-stream
+    dimension: Stream
+    repeat: 2
+    weight: 1.0
+    evaluator: json_schema
+    purpose: 验证模型能按 JSON 格式返回并包含必需字段（Return JSON with key "capita…）
+    response_format:
+      type: json_object
+    expected_schema:
+      type: object
+      required: [capital]
+    request:
+      model: "{{model}}"
+      messages:
+        - role: user
+          content: 'Return JSON with key "capital" set to "Paris".'
+      stream: true
+      temperature: 1
+      max_tokens: 2000
+
+  - id: consistency-json-nonstream
+    dimension: Stream
+    repeat: 2
+    weight: 1.0
+    evaluator: json_schema
+    purpose: 验证模型能按 JSON 格式返回并包含必需字段（Return JSON with key "capita…）
+    response_format:
+      type: json_object
+    expected_schema:
+      type: object
+      required: [capital]
+    request:
+      model: "{{model}}"
+      messages:
+        - role: user
+          content: 'Return JSON with key "capital" set to "Paris".'
+      stream: false
+      temperature: 1
+      max_tokens: 2000

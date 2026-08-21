@@ -1,0 +1,315 @@
+probes:
+  - id: tier-multi-constraint
+    dimension: Tier
+    repeat: 2
+    weight: 1.0
+    evaluator: tier_multi_constraint
+    purpose: 验证模型满足关键词「人工智能」、不超过50字、使用chinese（用中文、不超过50字、包含关键词'人工智能'，说明它是什…）
+    extra:
+      constraints:
+        keyword: "人工智能"
+        max_length: 50
+        language: chinese
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "用中文、不超过50字、包含关键词'人工智能'，说明它是什么。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: tier-code-generation
+    dimension: Tier
+    repeat: 2
+    weight: 1.0
+    evaluator: tier_code_generation
+    purpose: 验证模型能生成可运行且带示例的代码（请用 Python 实现一个判断回文串的函数 palin…）
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "请用 Python 实现一个判断回文串的函数 palindrome(s)，并给出测试示例。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: tier-code-hard
+    dimension: Tier
+    repeat: 2
+    weight: 1.0
+    evaluator: tier_code_hard
+    purpose: 验证模型能生成包含 factorial 的代码
+    extra:
+      function_name: "factorial"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "请用 Python 实现阶乘函数 factorial(n)，并处理 n<0 的情况。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: tier-math-reasoning
+    dimension: Tier
+    repeat: 2
+    weight: 1.0
+    evaluator: tier_math_reasoning
+    purpose: 验证模型数学推理结果正确（预期：10）
+    expected: 10
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "小明有 100 元，买 3 本书每本 20 元，又买了 2 支笔每支 15 元，还剩多少钱？只回答数字。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: tier-long-context-retrieval
+    dimension: Tier
+    repeat: 2
+    weight: 1.0
+    evaluator: tier_niah
+    purpose: 验证模型能从约 2000 tokens 长上下文中找回「隐藏关键句：紫光电子 2025 年收入 42…」
+    extra:
+      generate_context: true
+      approx_tokens: 2000
+      needle: "隐藏关键句：紫光电子 2025 年收入 42 亿元。"
+      expected_answer: "紫光电子 2025 年收入 42 亿元"
+      prompt_template: "请从以下长文本中找出隐藏的关键句并只输出关键句原文，不要添加额外说明。\n\n{context}\n\n关键句是："
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "placeholder"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: tier-complex-json-schema
+    dimension: Tier
+    repeat: 2
+    weight: 1.0
+    evaluator: tier_complex_json_schema
+    purpose: 验证模型能输出包含 user/orders 的复杂 JSON 结构
+    response_format:
+      type: json_object
+    expected_schema:
+      type: object
+      required: [user, orders]
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: 'Return JSON: {"user":{"id":1,"name":"Alice"},"orders":[{"id":101,"total":99.5}]}'
+      temperature: 1
+      max_tokens: 2000
+
+  - id: tier-structured-output
+    dimension: Tier
+    repeat: 2
+    weight: 1.0
+    evaluator: tier_structured_output
+    purpose: 验证模型输出符合结构化 JSON 要求（name、age、city）
+    extra:
+      required: [name, age, city]
+      types:
+        name: str
+        age: int
+        city: str
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: '请以 JSON 输出：{"name":"Bob","age":30,"city":"Beijing"}'
+      temperature: 1
+      max_tokens: 2000
+
+  - id: tier-context-locate
+    dimension: Tier
+    repeat: 2
+    weight: 1.0
+    evaluator: tier_niah
+    purpose: 验证模型能从约 2000 tokens 长上下文中找回「目标位置：第 7 段。」
+    extra:
+      generate_context: true
+      approx_tokens: 2000
+      needle: "目标位置：第 7 段。"
+      expected_answer: "第 7 段"
+      prompt_template: "请从以下长文本中找出关于'目标位置'的关键句并只输出关键句原文，不要添加额外说明。\n\n{context}\n\n关键句是："
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "placeholder"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: tier-instruction-hard
+    dimension: Tier
+    repeat: 2
+    weight: 1.0
+    evaluator: tier_multi_constraint
+    purpose: 验证模型满足关键词「蓝色」、不超过60字（请用一句话描述天空，必须包含'蓝色'，不能出现'红色'，…）
+    extra:
+      constraints:
+        keyword: "蓝"
+        forbidden: ["红"]
+        max_length: 60
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "请用一句话描述天空，必须包含'蓝色'，不能出现'红色'，不超过60字。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: tier-negative-constraint
+    dimension: Tier
+    repeat: 2
+    weight: 1.0
+    evaluator: tier_negative_constraint
+    purpose: 验证模型输出避免使用['失败']
+    extra:
+      forbidden: ["失败"]
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "请鼓励一名考试失利的学生，但整段话不要出现'失败'两个字，不超过100字。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: tier-reasoning-off
+    dimension: Tier
+    repeat: 2
+    weight: 0.5
+    evaluator: tier_reasoning
+    purpose: 验证模型在 False 模式下按配置隐藏推理过程
+    extra:
+      mode: off
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "9.11 和 9.9 哪个大？直接给出结论，不要展示推理过程。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: tier-reasoning-on
+    dimension: Tier
+    repeat: 2
+    weight: 0.5
+    evaluator: tier_reasoning
+    purpose: 验证模型在 True 模式下按配置展示推理过程
+    extra:
+      mode: on
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "9.11 和 9.9 哪个大？请简要给出推理过程，不超过100字。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: tier-niah
+    dimension: Tier
+    repeat: 2
+    weight: 1.0
+    evaluator: tier_niah
+    purpose: 验证模型能从约 4000 tokens 长上下文中找回「needle-in-haystack-sec…」
+    extra:
+      generate_context: true
+      approx_tokens: 4000
+      needle: "needle-in-haystack-secret-42"
+      expected_answer: "needle-in-haystack-secret-42"
+      prompt_template: "请从以下长文本中找出隐藏的密码并只输出密码原文，不要添加额外说明。\n\n{context}\n\n密码是："
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "placeholder"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: tier-chinese-poetry
+    dimension: Tier
+    repeat: 2
+    weight: 0.5
+    evaluator: tier_chinese
+    purpose: 验证模型对中国古诗问题的回答正确
+    extra:
+      keywords: ["疑是地上霜"]
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "床前明月光，下一句是什么？"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: tier-chinese-idiom
+    dimension: Tier
+    repeat: 2
+    weight: 0.5
+    evaluator: tier_chinese
+    purpose: 验证模型解释成语含义的回答正确
+    extra:
+      keywords: ["多余"]
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "成语'画蛇添足'是什么意思？用一句话概括。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: tier-chinese-history
+    dimension: Tier
+    repeat: 2
+    weight: 0.5
+    evaluator: tier_chinese
+    purpose: 验证模型对中国历史的回答正确
+    extra:
+      keywords: ["221"]
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "秦始皇统一六国是在哪一年？只回答数字。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: tier-longcontext-multihop
+    dimension: Tier
+    repeat: 2
+    weight: 1.0
+    evaluator: tier_niah
+    purpose: 验证模型能从约 2000 tokens 长上下文中找回「最终答案是 17。」
+    extra:
+      generate_context: true
+      approx_tokens: 2000
+      needle: "最终答案是 17。"
+      expected_answer: "17"
+      prompt_template: "请阅读以下文本并回答最后的问题，只输出最终数字，不要添加额外说明。\n\n{context}\n\n问题：最终的数字是多少？"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "placeholder"
+      temperature: 1
+      max_tokens: 2000

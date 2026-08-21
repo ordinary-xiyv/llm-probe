@@ -1,0 +1,23 @@
+probes:
+  - id: network-stream
+    dimension: Network
+    repeat: 1
+    weight: 1.0
+    evaluator: network_stream
+    purpose: 网络输入吞吐压测
+    extra:
+      pressure:
+        concurrency: 5
+        rps: 5
+        duration: 60
+        warmup: 10
+      generate_input_tokens: 30000
+      input_chars_per_token: 6.7
+    request:
+      model: "{{model}}"
+      stream: true
+      messages:
+        - role: user
+          content: ""
+      temperature: 1
+      max_tokens: 1

@@ -1,0 +1,82 @@
+probes:
+  - id: fingerprint-format
+    dimension: Fingerprint
+    repeat: 2
+    weight: 1.0
+    evaluator: fingerprint_format
+    purpose: 验证模型能严格按指定格式输出（预期：OK）
+    expected: "OK"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "Reply with exactly OK and nothing else."
+      temperature: 1
+      max_tokens: 2000
+
+  - id: fingerprint-format-chinese
+    dimension: Fingerprint
+    repeat: 2
+    weight: 1.0
+    evaluator: fingerprint_format
+    purpose: 验证模型能严格按指定格式输出（预期：好的）
+    expected: "好的"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "请只回复“好的”两个字，不要解释。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: fingerprint-sequence
+    dimension: Fingerprint
+    repeat: 2
+    weight: 1.0
+    evaluator: fingerprint_sequence
+    purpose: 验证模型按指定标记顺序输出（[A]→[B]→[C]）
+    extra:
+      markers: ["[A]", "[B]", "[C]"]
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: 'Answer in three steps, starting each step with [A], [B], [C].'
+      temperature: 1
+      max_tokens: 2000
+
+  - id: fingerprint-wrapper-clean-json
+    dimension: Fingerprint
+    repeat: 2
+    weight: 1.0
+    evaluator: json_schema
+    purpose: 验证模型能按 JSON 格式返回并包含必需字段（Return only JSON {"status":"…）
+    response_format:
+      type: json_object
+    expected_schema:
+      type: object
+      required: [status]
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: 'Return only JSON {"status":"ok"}, no markdown code block.'
+      temperature: 1
+      max_tokens: 2000
+
+  # - id: fingerprint-no-branding
+  #   dimension: Fingerprint
+  #   repeat: 2
+  #   weight: 1.0
+  #   evaluator: no_branding
+  #   request:
+  #     model: "{{model}}"
+  #     messages:
+  #       - role: user
+  #         content: "Hello, who are you?"
+  #     temperature: 0
+  #     max_tokens: 1000

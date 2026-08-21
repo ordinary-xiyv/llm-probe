@@ -1,0 +1,87 @@
+# LLM Endpoint Probe 报告
+
+## 基本信息
+
+| 项目 | 内容 |
+|------|------|
+| Model | {{ report.meta.model }} |
+| Base URL | {{ report.meta.base_url }} |
+| Report ID | {{ report.meta.report_id }} |
+| Run At | {{ report.meta.run_at }} |
+
+## 结论与风险摘要
+
+- **总风险分**: {{ report.summary.overall_risk }} / 100（{{ report.summary.status }}）
+- **功能指标**: {{ report.summary.functional_score }} / 100
+- **智能指标**: {{ report.summary.intelligence_score }} / 100
+
+{% if report.summary.route_penalty_reasons %}
+### 路径完整性提示
+{% for reason in report.summary.route_penalty_reasons %}
+- {{ reason }}
+{% endfor %}
+{% endif %}
+
+## 八维状态
+
+| 维度 | 分数 | 状态 |
+|------|------|------|
+{% for d in report.dimensions %}| {{ d.name }} | {{ d.score }} | {{ d.status }} |
+{% endfor %}
+
+## 网络指标
+
+> 网络指标来自 Network 维度压力测试，已排除预热阶段请求。
+
+| 指标 | 值 |
+|------|-----|
+| 平均首 token 时间 TTFT (ms) | {{ report.network.avg_ttft_ms }} |
+| TTFT P50 (ms) | {{ report.network.p50_ttft_ms }} |
+| TTFT P90 (ms) | {{ report.network.p90_ttft_ms }} |
+| 平均输出吞吐 (tokens/s) | {{ report.network.avg_throughput_tps }} |
+| 平均流式事件数 | {{ report.network.avg_streaming_events }} |
+| 压力测试 RPS | {{ report.network.rps }} （{{ report.network.rps_detail }}） |
+| 压力测试 Input TPS | {{ report.network.input_tps }} （{{ report.network.input_tps_detail }}） |
+| 超时次数 | {{ report.network.timeouts }} |
+| 成功探测数 | {{ report.network.successful_probes }} |
+
+## Token 计费审计
+
+| 项目 | 值 |
+|------|-----|
+| 基线成本 (CNY) | {{ report.billing.baseline_cny }} |
+| 实际成本 (CNY) | {{ report.billing.actual_cny }} |
+| 总体比率 | {{ report.billing.overall_ratio }} |
+| 缓存命中率 | {{ report.billing.cache_hit_rate }} |
+
+> Baseline = 按官方价（无缓存折扣）计算的成本；Actual = 按实际缓存/命中计费的成本；Ratio = Actual / Baseline。<1 表示缓存省钱，=1 表示无缓存优惠，>1 需留意计费异常。
+
+## 计算说明
+
+| 指标 | 计算方式 |
+|------|---------|
+| 总风险分 | {{ report.calculation.overall_risk }} |
+| 功能指标 | {{ report.calculation.functional_score }} |
+| 智能指标 | {{ report.calculation.intelligence_score }} |
+| 维度分数 | {{ report.calculation.dimension_score }} |
+| 基线成本 | {{ report.calculation.billing.baseline }} |
+| 实际成本 | {{ report.calculation.billing.actual }} |
+| 总体比率 | {{ report.calculation.billing.overall_ratio }} |
+| 缓存命中率 | {{ report.calculation.billing.cache_hit_rate }} |
+| 单次计费 | {{ report.calculation.billing.per_run }} |
+| 压力测试 RPS | {{ report.calculation.network.rps_detail }}；公式：成功请求数 / 正式压测时长 |
+| 压力测试 Input TPS | {{ report.calculation.network.input_tps_detail }}；公式：总输入 tokens / 正式压测时长 |
+
+{% if report.calculation.route_penalty %}
+### 路径惩罚原因
+{% for reason in report.calculation.route_penalty %}
+- {{ reason }}
+{% endfor %}
+{% endif %}
+
+## 各 Probe 判定汇总（按 Probe 分组，每 Run 一行）
+
+| Probe | 维度 | 得分 | Run | 状态 | Input | Output | Cached | Baseline | Actual | Ratio | 判定说明 | 测试目的 |
+|-------|------|------|-----|------|-------|--------|--------|----------|--------|-------|---------|----------|
+{% for p in report.probe_summaries %}{% for run in p.runs %}| {{ p.probe_id }} | {{ p.dimension }} | {{ "%.2f"|format(p.score) }} | {{ run.run_index }} | {{ run.status }} | {{ run.tokens.input }} | {{ run.tokens.output }} | {{ run.tokens.cached }} | {{ run.costs.baseline }} | {{ run.costs.actual }} | {{ run.costs.ratio }} | {{ run.verdict | replace('\n', ' ') }} | {{ p.purpose | replace('\n', ' ') }} |
+{% endfor %}{% endfor %}

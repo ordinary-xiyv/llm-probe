@@ -1,0 +1,49 @@
+probes:
+  - id: protocol-basic
+    dimension: Protocol
+    repeat: 2
+    weight: 1.0
+    evaluator: protocol_basic
+    purpose: 验证非流式 Chat Completion 响应包含标准字段且 content 为字符串（Say hello.）
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "Say hello."
+      temperature: 1
+      max_tokens: 2000
+
+  - id: protocol-json-echo
+    dimension: Protocol
+    repeat: 2
+    weight: 1.0
+    evaluator: json_schema
+    purpose: '验证模型能按 JSON 格式返回并包含必需字段（Return JSON: {"hello":"world…）'
+    response_format:
+      type: json_object
+    expected_schema:
+      type: object
+      required: [hello]
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: 'Return JSON: {"hello":"world"}'
+      temperature: 1
+      max_tokens: 2000
+
+  - id: protocol-stream-basic
+    dimension: Stream
+    repeat: 2
+    weight: 1.0
+    evaluator: stream_basic
+    purpose: 验证流式响应能正常输出、结束且包含多个事件（Count from 1 to 5.）
+    request:
+      model: "{{model}}"
+      messages:
+        - role: user
+          content: "Count from 1 to 5."
+      stream: true
+      max_tokens: 2000

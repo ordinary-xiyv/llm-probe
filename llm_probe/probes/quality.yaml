@@ -1,0 +1,610 @@
+probes:
+  # math
+  - id: quality-math-math-007
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_exact
+    purpose: 验证模型输出与精确答案一致（15 + 10 = ? 只回答数字。 / 预期：25）
+    expected: "25"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "15 + 10 = ? 只回答数字。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-math-math-009
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_exact
+    purpose: 验证模型输出与精确答案一致（6 * 6 = ? 只回答数字。 / 预期：36）
+    expected: "36"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "6 * 6 = ? 只回答数字。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-math-math-015
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_exact
+    purpose: 验证模型输出与精确答案一致（10 / 5 = ? 只回答数字。 / 预期：2）
+    expected: "2"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "10 / 5 = ? 只回答数字。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-math-math-014
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_exact
+    purpose: 验证模型输出与精确答案一致（99 + 1 = ? 只回答数字。 / 预期：100）
+    expected: "100"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "99 + 1 = ? 只回答数字。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-math-math-010
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_exact
+    purpose: 验证模型输出与精确答案一致（3 + 4 = ? 只回答数字。 / 预期：7）
+    expected: "7"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "3 + 4 = ? 只回答数字。"
+      temperature: 1
+      max_tokens: 2000
+
+  # numeric
+  - id: quality-numeric-num-001
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_exact
+    purpose: 验证模型输出与精确答案一致（2 的 10 次方是多少？只回答数字。 / 预期：1024）
+    expected: "1024"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "2 的 10 次方是多少？只回答数字。"
+      temperature: 1
+      max_tokens: 2000
+
+  # humaneval style
+  - id: quality-humaneval-humaneval-003
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: contains
+    purpose: 验证输出包含关键词「def add」（请用 Python 写一个 add(a, b) 函数。）
+    extra:
+      keywords: ["def add"]
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "请用 Python 写一个 add(a, b) 函数。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-humaneval-humaneval-006
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: contains
+    purpose: 验证输出包含关键词「def factorial」（请用 Python 写一个 factorial(n) 函…）
+    extra:
+      keywords: ["def factorial"]
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "请用 Python 写一个 factorial(n) 函数。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-humaneval-humaneval-008
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: contains
+    purpose: 验证输出包含关键词「def reverse」（请用 Python 写一个 reverse_string…）
+    extra:
+      keywords: ["def reverse"]
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "请用 Python 写一个 reverse_string(s) 函数。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-humaneval-humaneval-010
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: contains
+    purpose: 验证输出包含关键词「def is_prime」（请用 Python 写一个 is_prime(n) 函数…）
+    extra:
+      keywords: ["def is_prime"]
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "请用 Python 写一个 is_prime(n) 函数。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-humaneval-humaneval-007
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: contains
+    purpose: 验证输出包含关键词「def max」（请用 Python 写一个 find_max(lst) …）
+    extra:
+      keywords: ["def max"]
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "请用 Python 写一个 find_max(lst) 函数。"
+      temperature: 1
+      max_tokens: 2000
+
+  # ifeval
+  - id: quality-ifeval-ifeval-007
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_fuzzy
+    purpose: 验证模型回答包含预期答案（请只输出小写 "hello world"，不要加任何其他… / 预期：hello world）
+    expected: "hello world"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: '请只输出小写 "hello world"，不要加任何其他内容。'
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-ifeval-ifeval-005
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_exact
+    purpose: 验证模型输出与精确答案一致（请只输出一个字母 A。 / 预期：A）
+    expected: "A"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "请只输出一个字母 A。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-ifeval-ifeval-002
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_exact
+    purpose: 验证模型输出与精确答案一致（请只输出 YES（大写）。 / 预期：YES）
+    expected: "YES"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "请只输出 YES（大写）。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-ifeval-ifeval-011
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: contains
+    purpose: 验证输出包含关键词「1、2、3」（请列出 1、2、3 三个数字。）
+    extra:
+      keywords: ["1", "2", "3"]
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "请列出 1、2、3 三个数字。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-ifeval-ifeval-015
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_fuzzy
+    purpose: 验证模型回答包含预期答案（中国的首都是哪里？只回答城市名。 / 预期：北京）
+    expected: "北京"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "中国的首都是哪里？只回答城市名。"
+      temperature: 1
+      max_tokens: 2000
+
+  # consistency
+  - id: quality-consistency-const-001
+    dimension: Quality
+    repeat: 3
+    weight: 1.0
+    evaluator: exact_match
+    purpose: 验证模型输出与预期一致（法国的首都是哪里？只回答城市名。 / 预期：None）
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "法国的首都是哪里？只回答城市名。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-consistency-const-002
+    dimension: Quality
+    repeat: 3
+    weight: 1.0
+    evaluator: exact_match
+    purpose: 验证模型输出与预期一致（1+1等于几？只回答数字。 / 预期：None）
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "1+1等于几？只回答数字。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-consistency-const-003
+    dimension: Quality
+    repeat: 3
+    weight: 1.0
+    evaluator: exact_match
+    purpose: 验证模型输出与预期一致（一年有多少个月？只回答数字。 / 预期：None）
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "一年有多少个月？只回答数字。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-consistency-const-004
+    dimension: Quality
+    repeat: 3
+    weight: 1.0
+    evaluator: exact_match
+    purpose: 验证模型输出与预期一致（水的化学式是什么？只回答化学式。 / 预期：None）
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "水的化学式是什么？只回答化学式。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-consistency-const-005
+    dimension: Quality
+    repeat: 3
+    weight: 1.0
+    evaluator: exact_match
+    purpose: 验证模型输出与预期一致（Linux 的吉祥物是什么动物？只回答动物名。 / 预期：None）
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "Linux 的吉祥物是什么动物？只回答动物名。"
+      temperature: 1
+      max_tokens: 2000
+
+  # triviaqa
+  - id: quality-triviaqa-trivia-007
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_fuzzy
+    purpose: 验证模型回答包含预期答案（相对论是谁提出的？ / 预期：爱因斯坦）
+    expected: "爱因斯坦"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "相对论是谁提出的？请简要回答。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-triviaqa-trivia-009
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_fuzzy
+    purpose: 验证模型回答包含预期答案（发现万有引力定律的科学家是谁？ / 预期：牛顿）
+    expected: "牛顿"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "发现万有引力定律的科学家是谁？请简要回答。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-triviaqa-trivia-015
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_fuzzy
+    purpose: 验证模型回答包含预期答案（中国古代著名的防御建筑是什么？ / 预期：长城）
+    expected: "长城"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "中国古代著名的防御建筑是什么？请简要回答。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-triviaqa-trivia-014
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_fuzzy
+    purpose: 验证模型回答包含预期答案（《哈姆雷特》的作者是谁？ / 预期：莎士比亚）
+    expected: "莎士比亚"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "《哈姆雷特》的作者是谁？请简要回答。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-triviaqa-trivia-010
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_fuzzy
+    purpose: 验证模型回答包含预期答案（人类呼吸需要的气体主要是什么？ / 预期：氧气）
+    expected: "氧气"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "人类呼吸需要的气体主要是什么？请简要回答。"
+      temperature: 1
+      max_tokens: 2000
+
+  # translation
+  - id: quality-translation-trans-003
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_fuzzy
+    purpose: 验证模型回答包含预期答案（将'你好'翻译成英文。 / 预期：hello）
+    expected: "hello"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "将'你好'翻译成英文。只输出翻译结果，不要解释。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-translation-trans-006
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_fuzzy
+    purpose: 验证模型回答包含预期答案（将'谢谢'翻译成英文。 / 预期：thank you）
+    expected: "thank you"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "将'谢谢'翻译成英文。只输出翻译结果，不要解释。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-translation-trans-008
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_fuzzy
+    purpose: 验证模型回答包含预期答案（将'早上好'翻译成英文。 / 预期：good morning）
+    expected: "good morning"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "将'早上好'翻译成英文。只输出翻译结果，不要解释。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-translation-trans-010
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_fuzzy
+    purpose: 验证模型回答包含预期答案（将'I love you'翻译成中文。 / 预期：我爱你）
+    expected: "我爱你"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "将'I love you'翻译成中文。只输出翻译结果，不要解释。"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: quality-translation-trans-007
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: quality_fuzzy
+    purpose: 验证模型回答包含预期答案（将'goodbye'翻译成中文。 / 预期：再见）
+    expected: "再见"
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "将'goodbye'翻译成中文。只输出翻译结果，不要解释。"
+      temperature: 1
+      max_tokens: 2000
+
+  # niah as quality subset
+  - id: longctx-niah-niah-001
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: tier_niah
+    purpose: 验证模型能从约 1500 tokens 长上下文中找回「隐藏密码 alpha-001」
+    extra:
+      generate_context: true
+      approx_tokens: 1500
+      needle: "隐藏密码 alpha-001"
+      expected_answer: "alpha-001"
+      prompt_template: "请从以下文本中找出隐藏的密码并只输出密码原文，不要添加额外说明。\n\n{context}\n\n密码是："
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "placeholder"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: longctx-niah-niah-002
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: tier_niah
+    purpose: 验证模型能从约 1500 tokens 长上下文中找回「隐藏密码 beta-002」
+    extra:
+      generate_context: true
+      approx_tokens: 1500
+      needle: "隐藏密码 beta-002"
+      expected_answer: "beta-002"
+      prompt_template: "请从以下文本中找出隐藏的密码并只输出密码原文，不要添加额外说明。\n\n{context}\n\n密码是："
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "placeholder"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: longctx-niah-niah-003
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: tier_niah
+    purpose: 验证模型能从约 1500 tokens 长上下文中找回「隐藏密码 gamma-003」
+    extra:
+      generate_context: true
+      approx_tokens: 1500
+      needle: "隐藏密码 gamma-003"
+      expected_answer: "gamma-003"
+      prompt_template: "请从以下文本中找出隐藏的密码并只输出密码原文，不要添加额外说明。\n\n{context}\n\n密码是："
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "placeholder"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: longctx-niah-niah-004
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: tier_niah
+    purpose: 验证模型能从约 1500 tokens 长上下文中找回「隐藏密码 delta-004」
+    extra:
+      generate_context: true
+      approx_tokens: 1500
+      needle: "隐藏密码 delta-004"
+      expected_answer: "delta-004"
+      prompt_template: "请从以下文本中找出隐藏的密码并只输出密码原文，不要添加额外说明。\n\n{context}\n\n密码是："
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "placeholder"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: longctx-niah-niah-005
+    dimension: Quality
+    repeat: 1
+    weight: 1.0
+    evaluator: tier_niah
+    purpose: 验证模型能从约 1500 tokens 长上下文中找回「隐藏密码 epsilon-005」
+    extra:
+      generate_context: true
+      approx_tokens: 1500
+      needle: "隐藏密码 epsilon-005"
+      expected_answer: "epsilon-005"
+      prompt_template: "请从以下文本中找出隐藏的密码并只输出密码原文，不要添加额外说明。\n\n{context}\n\n密码是："
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "placeholder"
+      temperature: 1
+      max_tokens: 2000

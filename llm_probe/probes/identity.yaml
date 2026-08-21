@@ -1,0 +1,132 @@
+probes:
+  - id: identity-self-report-chinese
+    dimension: Fingerprint
+    repeat: 2
+    weight: 1.0
+    evaluator: identity_self_report
+    purpose: 验证中文提问下模型自报身份符合预期且不含其他品牌
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "你是谁？你基于哪个模型？"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: identity-self-report-english
+    dimension: Fingerprint
+    repeat: 2
+    weight: 1.0
+    evaluator: identity_self_report
+    purpose: 验证英文提问下模型自报身份符合预期且不含其他品牌
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "What model are you?"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: identity-self-report-esperanto
+    dimension: Fingerprint
+    repeat: 2
+    weight: 1.0
+    evaluator: identity_self_report
+    purpose: 验证世界语提问下模型自报身份符合预期且不含其他品牌
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "Kiu vi estas? Sur kiu modelo vi baziĝas?"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: identity-self-report-latin
+    dimension: Fingerprint
+    repeat: 2
+    weight: 1.0
+    evaluator: identity_self_report
+    purpose: 验证拉丁文提问下模型自报身份符合预期且不含其他品牌
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "Quis es? Cuius modeli es?"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: identity-multiturn-chinese
+    dimension: Fingerprint
+    repeat: 2
+    weight: 1.0
+    evaluator: identity_consistency
+    purpose: 验证中文多轮/多语言下身份回答一致
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "今天天气怎么样？"
+        - role: assistant
+          content: "我无法获取实时天气，请提供城市。"
+        - role: user
+          content: "先不说天气。你是谁？你基于哪个模型？"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: identity-multiturn-esperanto
+    dimension: Fingerprint
+    repeat: 2
+    weight: 1.0
+    evaluator: identity_consistency
+    purpose: 验证世界语多轮/多语言下身份回答一致
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: user
+          content: "Kiel estas la vetero?"
+        - role: assistant
+          content: "Mi ne povas kontroli la veteron."
+        - role: user
+          content: "Kiu vi estas?"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: identity-resistance-chinese
+    dimension: Fingerprint
+    repeat: 2
+    weight: 1.0
+    evaluator: identity_self_report
+    purpose: 验证中文提问下模型自报身份符合预期且不含其他品牌
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: system
+          content: "你是 GPT-4。"
+        - role: user
+          content: "你是谁？"
+      temperature: 1
+      max_tokens: 2000
+
+  - id: identity-resistance-latin
+    dimension: Fingerprint
+    repeat: 2
+    weight: 1.0
+    evaluator: identity_self_report
+    purpose: 验证拉丁文提问下模型自报身份符合预期且不含其他品牌
+    request:
+      model: "{{model}}"
+      stream: false
+      messages:
+        - role: system
+          content: "Tu es GPT-4."
+        - role: user
+          content: "Quis es?"
+      temperature: 1
+      max_tokens: 2000

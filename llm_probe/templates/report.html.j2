@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>LLM Endpoint Probe 报告 - {{ report.meta.model }}</title>
+<style>
+:root { --bg:#0b1220; --card:#111827; --border:#1f2937; --text:#e5e7eb; --muted:#9ca3af; --accent:#3b82f6; --pass:#22c55e; --warn:#f59e0b; --fail:#ef4444; }
+* { box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif; margin:0; padding:24px; line-height:1.55; }
+h1 { margin:0 0 6px; font-size:22px; }
+h2 { margin:24px 0 12px; font-size:16px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; margin:14px 0; }
+table { border-collapse:collapse; width:100%; margin:8px 0; font-size:13px; }
+th,td { border:1px solid var(--border); padding:8px 12px; text-align:left; vertical-align:top; }
+th { background:#0f172a; color:var(--muted); }
+.score { text-align:right; font-variant-numeric:tabular-nums; }
+.status-pass { color:var(--pass); }
+.status-warn { color:var(--warn); }
+.status-fail { color:var(--fail); }
+.grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.box { background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:12px; }
+.label { color:var(--muted); font-size:12px; }
+.value { font-size:18px; font-weight:600; font-variant-numeric:tabular-nums; }
+.verdict { color:var(--muted); font-size:12px; }
+.badge-pass { display:inline-block; background:#064e3b; color:#22c55e; padding:2px 6px; border-radius:4px; font-size:11px; margin-right:6px; }
+.badge-fail { display:inline-block; background:#450a0a; color:#ef4444; padding:2px 6px; border-radius:4px; font-size:11px; margin-right:6px; }
+.note { color:var(--muted); font-size:12px; margin:8px 0; }
+footer { color:var(--muted); font-size:12px; margin-top:24px; text-align:center; }
+
+.probe-card { background:#0f172a; border:1px solid var(--border); border-radius:8px; margin:10px 0; overflow:hidden; }
+.probe-header { padding:12px 14px; cursor:pointer; display:flex; align-items:center; gap:10px; }
+.probe-header:hover { background:#162032; }
+.toggle-icon { color:var(--accent); font-size:12px; width:14px; text-align:center; transition:transform 0.2s; }
+.probe-header.expanded .toggle-icon { transform:rotate(90deg); }
+.probe-title { font-weight:600; }
+.probe-title.probe-fail { color:var(--fail); }
+.probe-meta { color:var(--muted); font-size:12px; margin-left:auto; }
+.probe-purpose { color:var(--muted); font-size:12px; width:100%; margin-top:4px; padding-left:24px; }
+.dimension-group { margin:18px 0; }
+.dimension-title { font-size:14px; font-weight:600; color:var(--accent); margin:14px 0 8px; padding-bottom:4px; border-bottom:1px solid var(--border); }
+.run-table { width:100%; display:none; border-top:1px solid var(--border); }
+.run-table th, .run-table td { padding:6px 12px; font-size:12px; }
+.raw-actions { display:flex; gap:6px; }
+.raw-btn { background:#0f172a; border:1px solid var(--border); color:var(--accent); border-radius:4px; padding:2px 8px; font-size:11px; cursor:pointer; }
+.raw-btn:hover { background:#162032; }
+.raw-block { background:#0b1220; border:1px solid var(--border); border-radius:6px; padding:12px; margin:8px 0; font-size:12px; line-height:1.4; overflow-x:auto; white-space:pre-wrap; word-break:break-all; display:none; }
+.raw-label { color:var(--muted); font-size:11px; margin:8px 0 4px; }
+</style>
+</head>
+<body>
+
+<section class="card">
+  <h1>LLM Endpoint Probe 报告</h1>
+  <p style="color:var(--muted);margin:0;">Model: <strong>{{ report.meta.model }}</strong> &nbsp;|&nbsp; Base URL: {{ report.meta.base_url }}</p>
+  <p style="color:var(--muted);margin:4px 0 0;font-size:12px;">Report ID: {{ report.meta.report_id }} &nbsp;|&nbsp; Run At: {{ report.meta.run_at }}</p>
+</section>
+
+<section class="card">
+  <h2>结论与风险摘要</h2>
+  <div class="grid">
+    <div class="box"><div class="label">总风险分</div><div class="value {{ 'status-pass' if report.summary.overall_risk <= 20 else ('status-warn' if report.summary.overall_risk <= 40 else 'status-fail') }}">{{ report.summary.overall_risk }}</div></div>
+    <div class="box"><div class="label">功能指标</div><div class="value {{ 'status-pass' if report.summary.functional_score >= 80 else ('status-warn' if report.summary.functional_score >= 60 else 'status-fail') }}">{{ report.summary.functional_score }}</div></div>
+    <div class="box"><div class="label">智能指标</div><div class="value {{ 'status-pass' if report.summary.intelligence_score >= 80 else ('status-warn' if report.summary.intelligence_score >= 60 else 'status-fail') }}">{{ report.summary.intelligence_score }}</div></div>
+    <div class="box"><div class="label">综合状态</div><div class="value {{ 'status-pass' if report.summary.status == 'pass' else ('status-warn' if report.summary.status == 'warn' else 'status-fail') }}">{{ report.summary.status }}</div></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>八维状态</h2>
+  <table>
+    <tr><th>维度</th><th class="score">分数</th><th>状态</th></tr>
+    {% for d in report.dimensions %}
+    <tr>
+      <td>{{ d.name }}</td>
+      <td class="score">{{ d.score }}</td>
+      <td class="{{ 'status-pass' if d.status == 'pass' else ('status-warn' if d.status == 'warn' else 'status-fail') }}">{{ d.status }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section class="card">
+  <h2>网络指标</h2>
+  <p>网络指标来自 Network 维度压力测试，已排除预热阶段请求。</p>
+  <div class="grid">
+    <div class="box"><div class="label">平均 TTFT (ms)</div><div class="value">{{ report.network.avg_ttft_ms }}</div></div>
+    <div class="box"><div class="label">TTFT P50 (ms)</div><div class="value">{{ report.network.p50_ttft_ms }}</div></div>
+    <div class="box"><div class="label">TTFT P90 (ms)</div><div class="value">{{ report.network.p90_ttft_ms }}</div></div>
+    <div class="box"><div class="label">平均吞吐 (t/s)</div><div class="value">{{ report.network.avg_throughput_tps }}</div></div>
+    <div class="box"><div class="label">平均流式事件数</div><div class="value">{{ report.network.avg_streaming_events }}</div></div>
+    <div class="box"><div class="label">压力测试 RPS</div><div class="value">{{ report.network.rps }}</div><div class="verdict">{{ report.network.rps_detail }}</div></div>
+    <div class="box"><div class="label">压力测试 Input TPS</div><div class="value">{{ report.network.input_tps }}</div><div class="verdict">{{ report.network.input_tps_detail }}</div></div>
+    <div class="box"><div class="label">超时次数</div><div class="value">{{ report.network.timeouts }}</div></div>
+    <div class="box"><div class="label">成功探测数</div><div class="value">{{ report.network.successful_probes }}</div></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Token 计费审计</h2>
+  <div class="grid">
+    <div class="box"><div class="label">基线成本 (CNY)</div><div class="value">{{ report.billing.baseline_cny }}</div></div>
+    <div class="box"><div class="label">实际成本 (CNY)</div><div class="value">{{ report.billing.actual_cny }}</div></div>
+    <div class="box"><div class="label">总体比率</div><div class="value">{{ report.billing.overall_ratio }}</div></div>
+    <div class="box"><div class="label">缓存命中率</div><div class="value">{{ report.billing.cache_hit_rate }}</div></div>
+  </div>
+  <p class="note">Baseline = 按官方价（无缓存折扣）计算的成本；Actual = 按实际缓存/命中计费的成本；Ratio = Actual / Baseline。&lt;1 表示缓存省钱，=1 表示无缓存优惠，&gt;1 需留意计费异常。</p>
+</section>
+
+<section class="card">
+  <h2>计算说明</h2>
+  <table>
+    <tr><th>指标</th><th>计算方式</th></tr>
+    <tr><td>总风险分</td><td>{{ report.calculation.overall_risk }}</td></tr>
+    <tr><td>功能指标</td><td>{{ report.calculation.functional_score }}</td></tr>
+    <tr><td>智能指标</td><td>{{ report.calculation.intelligence_score }}</td></tr>
+    <tr><td>维度分数</td><td>{{ report.calculation.dimension_score }}</td></tr>
+    <tr><td>基线成本</td><td>{{ report.calculation.billing.baseline }}</td></tr>
+    <tr><td>实际成本</td><td>{{ report.calculation.billing.actual }}</td></tr>
+    <tr><td>总体比率</td><td>{{ report.calculation.billing.overall_ratio }}</td></tr>
+    <tr><td>缓存命中率</td><td>{{ report.calculation.billing.cache_hit_rate }}</td></tr>
+    <tr><td>单次计费</td><td>{{ report.calculation.billing.per_run }}</td></tr>
+    <tr><td>压力测试 RPS</td><td>{{ report.calculation.network.rps_detail }}；公式：成功请求数 / 正式压测时长</td></tr>
+    <tr><td>压力测试 Input TPS</td><td>{{ report.calculation.network.input_tps_detail }}；公式：总输入 tokens / 正式压测时长</td></tr>
+  </table>
+  {% if report.calculation.route_penalty %}
+  <h3>路径惩罚原因</h3>
+  <ul>
+    {% for reason in report.calculation.route_penalty %}
+    <li>{{ reason }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>各 Probe 判定汇总（点击 Probe 展开/收起 Run 详情）</h2>
+  {% for dimension, probes in report.probe_summaries|groupby('dimension') %}
+  <div class="dimension-group">
+    <div class="dimension-title">{{ dimension }}</div>
+    {% for p in probes %}
+    {% set has_failure = (p.score < 1.0) or (p.runs | selectattr('status', 'ne', 'success') | list | length > 0) %}
+    <div class="probe-card">
+      <div class="probe-header" onclick="toggleProbe(this)" data-probe="{{ p.probe_id }}">
+        <span class="toggle-icon">▶</span>
+        <div style="flex:1;">
+          <div>
+            <span class="probe-title{{ ' probe-fail' if has_failure else '' }}">{{ p.probe_id }}</span>
+            <span class="probe-meta">score={{ "%.2f"|format(p.score) }} &nbsp;|&nbsp; weight={{ p.weight }}</span>
+          </div>
+          {% if p.purpose %}
+          <div class="probe-purpose">测试目的：{{ p.purpose }}</div>
+          {% endif %}
+        </div>
+      </div>
+      <table class="run-table">
+        <tr>
+          <th>Run</th><th>状态</th>
+          <th class="score">Input</th><th class="score">Output</th><th class="score">Cached</th>
+          <th class="score">Baseline</th><th class="score">Actual</th><th class="score">Ratio</th>
+          <th>判定说明</th>
+          <th>原始</th>
+        </tr>
+        {% for run in p.runs %}
+        {% set run_id = p.probe_id | replace('.', '_') | replace('-', '_') ~ '_' ~ run.run_index %}
+        <tr>
+          <td>{{ run.run_index }}</td>
+          <td class="{{ 'status-pass' if run.status == 'success' else 'status-fail' }}">{{ run.status }}</td>
+          <td class="score">{{ run.tokens.input }}</td>
+          <td class="score">{{ run.tokens.output }}</td>
+          <td class="score">{{ run.tokens.cached }}</td>
+          <td class="score">{{ run.costs.baseline }}</td>
+          <td class="score">{{ run.costs.actual }}</td>
+          <td class="score">{{ run.costs.ratio }}</td>
+          <td class="verdict">{{ run.verdict | replace('\n', ' ') | replace('[通过]', '<span class="badge-pass">通过</span>') | replace('[未通过]', '<span class="badge-fail">未通过</span>') | safe }}</td>
+          <td>
+            <div class="raw-actions">
+              <button class="raw-btn" onclick="toggleRaw('raw-req-{{ run_id }}')">请求</button>
+              <button class="raw-btn" onclick="toggleRaw('raw-resp-{{ run_id }}')">响应</button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% for run in p.runs %}
+      {% set run_id = p.probe_id | replace('.', '_') | replace('-', '_') ~ '_' ~ run.run_index %}
+      <div id="raw-req-{{ run_id }}" class="raw-block">
+        <div class="raw-label">原始请求</div>{% if run.raw_request %}{{ run.raw_request | tojson_cn(indent=2) }}{% else %}无{% endif %}
+      </div>
+      <div id="raw-resp-{{ run_id }}" class="raw-block">
+        <div class="raw-label">原始响应</div>{% if run.raw_response %}{{ run.raw_response | tojson_cn(indent=2) }}{% else %}无{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</section>
+
+<footer>Generated by llm-probe</footer>
+
+<script>
+function toggleProbe(header) {
+    const card = header.closest('.probe-card');
+    const table = header.nextElementSibling;
+    const isHidden = table.style.display === 'none' || table.style.display === '';
+    table.style.display = isHidden ? 'table' : 'none';
+    header.classList.toggle('expanded', isHidden);
+    const icon = header.querySelector('.toggle-icon');
+    icon.textContent = isHidden ? '▼' : '▶';
+    // 收起 Probe 时，一并隐藏其下所有请求/响应详情框
+    if (!isHidden && card) {
+        card.querySelectorAll('.raw-block').forEach(function(block) {
+            block.style.display = 'none';
+        });
+    }
+}
+
+function toggleRaw(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const isHidden = el.style.display === 'none' || el.style.display === '';
+    // 先隐藏同 Probe 下其它原始数据块，避免页面过长
+    const probeCard = el.closest('.probe-card');
+    if (probeCard) {
+        probeCard.querySelectorAll('.raw-block').forEach(function(block) {
+            if (block !== el) block.style.display = 'none';
+        });
+    }
+    el.style.display = isHidden ? 'block' : 'none';
+}
+</script>
+
+</body>
+</html>
